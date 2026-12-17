@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Fixed lists of allowed values. The database rejects anything else.
+enum Role {
+  ADMIN
+  MEMBER
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum Status {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique              // no two users can share an email
+  password  String                         // stores the HASH, never the real password
+  role      Role     @default(MEMBER)
+  createdAt DateTime @default(now()) @map("created_at")
+  tasks     Task[]                         // one user -> many tasks
+
+  @@map("users")
+}
+
+model Task {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?  @db.Text
+  assignedTo  Int      @map("assigned_to")
+  assignee    User     @relation(fields: [assignedTo], references: [id], onDelete: Restrict)
+  priority    Priority @default(MEDIUM)
+  status      Status   @default(PENDING)
+  dueDate     DateTime @map("due_date") @db.Date
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([assignedTo])                    // makes "tasks for this user" queries fast
+  @@map("tasks")
+}
