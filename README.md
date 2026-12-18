@@ -99,7 +99,7 @@ cp .env.example .env
 Edit `.env` and set your PostgreSQL username and password:
 
 ```
-DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/task_manager"
+DATABASE_URL="DATABASE_URL="postgresql://postgres:YOUR_PASSWORD@localhost:5432/task_manager""
 JWT_SECRET="any-long-random-secret"
 JWT_EXPIRES_IN="1d"
 PORT=5000
